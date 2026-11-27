@@ -14,7 +14,7 @@
    PICTURE: cohort scatter and LRR/BAF profiles, a countdown bar, a leaderboard
    COLOUR and TYPE: white plate, ink, carmine X, prussian Y; Literata
    LAYOUT: home (practise or live), plots, answers, verdict, results */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e9ec);--mute:light-dark(#5b606b,#9aa0ab);--line:light-dark(#d9dbe0,#2a2f38);--x:light-dark(#c1121f,#ff6b74);--y:light-dark(#0b4f8a,#6fb3f0);--dot:light-dark(#9aa0ab,#59606b);--ok:light-dark(#e3f3e6,#16301c);--okt:light-dark(#1d6b31,#8fdca1);--bad:light-dark(#fbe5e6,#3a1518);--badt:light-dark(#a3121e,#ff9aa1);--card:light-dark(#f6f7f9,#161a21)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e9ec);--mute:light-dark(#5b606b,#9aa0ab);--line:light-dark(#d9dbe0,#2a2f38);--x:light-dark(#c1121f,#ff6b74);--y:light-dark(#0b4f8a,#6fb3f0);--dot:light-dark(#4b5563,#b7bec9);--ok:light-dark(#e3f3e6,#16301c);--okt:light-dark(#1d6b31,#8fdca1);--bad:light-dark(#fbe5e6,#3a1518);--badt:light-dark(#a3121e,#ff9aa1);--card:light-dark(#f6f7f9,#161a21);--band:light-dark(rgba(11,79,138,.09),rgba(111,179,240,.12))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
@@ -31,8 +31,8 @@ select,input{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border
 .top b{color:var(--ink);font-weight:600}
 .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .lbl{font-size:13px;color:var(--mute);margin:4px 0}
-.fig{position:relative;height:190px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-.fig.y{height:130px}.fig.sc{height:300px}
+.fig{position:relative;height:200px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.fig.y{height:150px}.fig.sc{height:300px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:18px 0 12px}
 button{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -57,7 +57,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 .key{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--mute)}
 .key ol,.key ul{margin:6px 0 0;padding-left:20px}
 [hidden]{display:none!important}
-@media(max-width:600px){.panels{grid-template-columns:minmax(0,1fr)}.fig{height:160px}.fig.sc{height:260px}}
+@media(max-width:600px){.panels{grid-template-columns:minmax(0,1fr)}.fig{height:220px}.fig.sc{height:320px}}
 @media(prefers-reduced-motion:reduce){.timer i{transition:none}}
 </style>
 </head>
@@ -86,7 +86,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <label>Mode <select id="hmode"><option value="profile">Chromosome profiles</option><option value="cluster">Cohort scatter</option><option value="both" selected>Both steps</option></select></label>
 <label>Level <select id="hlevel"><option value="basic">Basic</option><option value="adv">Advanced</option></select></label>
 <label>Questions <select id="hnq"><option>5</option><option selected>10</option><option>15</option></select></label>
-<label>Seconds <select id="hsec"><option>20</option><option>30</option><option selected>60</option></select></label>
+<label>Time <select id="hsec"><option value="20">20 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="0">No limit</option></select></label>
 </div>
 <div class="row"><button id="hostOpen" class="primary">Host a game</button><button id="showJoin">Join with a code</button></div>
 </div>
@@ -130,29 +130,30 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <div class="key">
 <b style="color:var(--ink);font-weight:600">Reading key</b>
 <ol>
-<li>Y LRR near 0 or above: a Y is present. Very low and noisy: no Y.</li>
+<li>Y LRR near 0 or above: a Y is present (above 0: two Y). Very low and noisy: no Y.</li>
+<li>The shaded PAR1 and XTR regions on X also carry an extra copy for every Y.</li>
 <li>X LRR below, near or above 0: fewer, two or more X copies (about −0.5 for one, +0.3 for three).</li>
 <li>BAF bands = copies + 1. Bands split away from 0.5 but not at 0.33/0.67 point to mosaicism.</li>
 <li>Compare the arms either side of the centromere gap (about 58–61 Mb).</li>
 <li>In the scatter, judge position relative to the big euploid cluster: absolute values shift between batches.</li>
 </ol>
-<p style="margin:10px 0 4px">Methods behind the cases: Tuke 2019 (mean X LRR and heterozygous BAF count, arm-wise calls), Zhao 2022 (median X and Y LRR), Sánchez 2023 (HDBSCAN on mean LRR per dataset, then visual review), Berry 2024 (platform-specific thresholds), Zhou 2021 (mosaic X gain in males), Peiffer 2006 and Wang 2007 (LRR, BAF and QC). Live games run peer to peer through PeerJS, with the host browser keeping score; no accounts and nothing stored. Live scoring: 500–1000 points for a correct answer, faster earns more. All data are simulated for teaching.</p>
+<p style="margin:10px 0 4px">Methods behind the cases: Tuke 2019 (mean X LRR and heterozygous BAF count, arm-wise calls), Zhao 2022 (median X and Y LRR), Sánchez 2023 (HDBSCAN on mean LRR per dataset, then visual review), Berry 2024 (platform-specific thresholds), Zhou 2021 (mosaic X gain in males), Peiffer 2006 and Wang 2007 (LRR, BAF and QC). Live games run peer to peer through PeerJS, with the host browser keeping score; no accounts and nothing stored. Live scoring: 500–1000 points for a correct answer, faster earns more; with no time limit every correct answer earns 1000. All data are simulated for teaching.</p>
 </div>
 </main>
 <script>
 {
 const T={
-XX:{name:'46,XX',sex:'F',y:0,cp:p=>[1,1],ex:'X LRR around 0 (two copies), three BAF bands (0, 0.5, 1), Y LRR very low and noisy.',cx:'Inside the large central female cluster: normal mean X LRR and a high heterozygous BAF count.',src:'Tuke 2019; Sánchez 2023'},
-XY:{name:'46,XY',sex:'M',y:1,cp:p=>[1],ex:'X LRR around −0.5 and BAF only at 0 and 1, except heterozygotes in PAR1 at the far left and the XTR at about 88–92 Mb. Y LRR around 0.',cx:'Inside the large central male cluster: one X, one Y.',src:'Zhao 2022; Sánchez 2023'},
-X0:{name:'45,X',sex:'F',y:0,cp:p=>[1],ex:'Like XY on the X (LRR −0.5, BAF 0/1) but no heterozygotes in PAR or XTR, and Y LRR very low. No Y.',cx:'Far left in the female scatter: mean X LRR about −0.5 and almost no heterozygous BAF calls.',src:'Tuke 2019'},
+XX:{name:'46,XX',sex:'F',y:0,cp:p=>[1,1],ex:'X LRR around 0 (two copies), three BAF bands (0, 0.5, 1), and Y LRR very low and noisy: no Y.',cx:'Inside the large central female cluster: normal mean X LRR and a high heterozygous BAF count.',src:'Tuke 2019; Sánchez 2023'},
+XY:{name:'46,XY',sex:'M',y:1,cp:p=>[1],ex:'X LRR around −0.5 and BAF only at 0 and 1, except heterozygotes in PAR1 and the XTR, where the Y adds a copy. Y LRR around 0.',cx:'Inside the large central male cluster: one X, one Y.',src:'Zhao 2022; Sánchez 2023'},
+X0:{name:'45,X',sex:'F',y:0,cp:p=>[1],ex:'Like XY on the X (LRR −0.5, BAF 0/1), but no heterozygotes in PAR1 or the XTR, and Y LRR is very low. No Y.',cx:'Far left in the female scatter: mean X LRR about −0.5 and almost no heterozygous BAF calls.',src:'Tuke 2019'},
 MOS:{name:'45,X/46,XX mosaic',sex:'F',y:0,mos:'loss',ex:'X LRR a little below 0. The middle BAF band is split in two, further from 0.5 the more 45,X cells. LRR below 0 separates it from XXX.',cx:'Between the XX and 45,X clusters: X LRR only modestly reduced, but the narrow 0.49–0.51 heterozygote count collapses because the split bands leave 0.5.',src:'Tuke 2019 (mosaic dosage from LRR)'},
 XXX:{name:'47,XXX',sex:'F',y:0,cp:p=>[1,1,1],ex:'X LRR above 0, four BAF bands at 0, 0.33, 0.67 and 1. No Y.',cx:'Right of the female cluster: raised mean X LRR, and few calls at exactly 0.5 because heterozygotes sit at 0.33/0.67.',src:'Tuke 2019; Sánchez 2023'},
-XXY:{name:'47,XXY',sex:'M',y:1,cp:p=>[1,1],ex:'X looks female (LRR around 0, three bands with heterozygotes), but Y LRR is around 0. Heterozygotes on X plus a Y = Klinefelter.',cx:'Male scatter, shifted right: raised X LRR with a normal Y LRR.',src:'Zhao 2022; Sánchez 2023; Berry 2024'},
-XYY:{name:'47,XYY',sex:'M',y:2,cp:p=>[1],ex:'X looks male, but Y LRR is above 0. PAR and XTR have three copies (1 X + 2 Y): a slight LRR rise and bands at 0.33/0.67 there.',cx:'Male scatter, shifted up: normal X LRR, raised Y LRR.',src:'Zhao 2022; Sánchez 2023; Berry 2024'},
-XXYY:{name:'48,XXYY',sex:'M',y:2,cp:p=>[1,1],ex:'X like XX and Y LRR above 0: two X and two Y.',cx:'Male scatter, up and to the right: both X and Y LRR raised. Zhao labelled these 48,XXYY and excluded them.',src:'Zhao 2022'},
+XXY:{name:'47,XXY',sex:'M',y:1,cp:p=>[1,1],ex:'X looks female (LRR around 0, three bands with heterozygotes), but Y LRR is around 0: there is a Y too. Heterozygotes on X plus a Y = Klinefelter.',cx:'Male scatter, shifted right: raised X LRR with a normal Y LRR.',src:'Zhao 2022; Sánchez 2023; Berry 2024'},
+XYY:{name:'47,XYY',sex:'M',y:2,cp:p=>[1],ex:'X looks male, but Y LRR is above 0 (two Y copies). PAR1 and the XTR have three copies (1 X + 2 Y): an LRR rise and bands at 0.33/0.67 there.',cx:'Male scatter, shifted up: normal X LRR, raised Y LRR.',src:'Zhao 2022; Sánchez 2023; Berry 2024'},
+XXYY:{name:'48,XXYY',sex:'M',y:2,cp:p=>[1,1],ex:'X like XX and Y LRR above 0: two X and two Y. The XTR has four copies.',cx:'Male scatter, up and to the right: both X and Y LRR raised. Zhao labelled these 48,XXYY and excluded them.',src:'Zhao 2022'},
 IXQ:{name:'46,X,i(Xq)',sex:'F',y:0,cp:p=>p<60?[1]:[1,1,1],ex:'The arms differ: Xp has LRR −0.5 and BAF 0/1, Xq has raised LRR and four bands. Whole-chromosome means miss it.',cx:'Mean X LRR close to normal (the lost Xp and extra Xq cancel out), yet almost no heterozygous calls at 0.5. Only the BAF axis flags it.',src:'Tuke 2019 (arm-wise analysis)'},
 XPD:{name:'46,X,del(Xp)',sex:'F',y:0,del:true,ex:'A block at the start of Xp with LRR −0.5 and no heterozygotes, the rest of X normal.',cx:'Slightly below the XX cluster in LRR and with a reduced heterozygote count, in proportion to the deleted length.',src:'Tuke 2019 (partial deletions)'},
-XYM:{name:'46,XY/47,XXY mosaic',sex:'M',y:1,mos:'gain',adv:true,ex:'Male X with LRR a little above −0.5, and faint BAF bands drifting in from 0 and 1: some cells carry a second X. Y normal.',cx:'Between the XY and XXY clusters, the in-between points Sánchez flagged for manual review.',src:'Zhou 2021 (mosaic X gain in males); Sánchez 2023'},
+XYM:{name:'46,XY/47,XXY mosaic',sex:'M',y:1,mos:'gain',adv:true,ex:'Male X with LRR a little above −0.5 and faint BAF bands drifting in from 0 and 1: some cells carry a second X. Y LRR normal.',cx:'Between the XY and XXY clusters, the in-between points Sánchez flagged for manual review.',src:'Zhou 2021 (mosaic X gain in males); Sánchez 2023'},
 NOI:{name:'Noisy sample, exclude',sex:'?',noisy:true,adv:true,ex:'LRR scatter is very wide and BAF bands are smeared, so copy number cannot be read. Exclude on QC (high LRR SD, low call rate) instead of calling it.',cx:'An isolated point off every cluster. Check sample QC before calling a karyotype.',src:'Wang 2007 (PennCNV QC); Sánchez 2023 (call-rate exclusion)'}};
 const IDS=Object.keys(T);
 const $=id=>document.getElementById(id);
@@ -198,12 +199,15 @@ function buildCase(id,mode,lv,seed){
 function prep(c){const d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.clearRect(0,0,w,h);
   const cs=getComputedStyle(document.body);return{g,w,h,tc:cs.getPropertyValue('--mute').trim()||'#888',lc:cs.getPropertyValue('--line').trim()||'#ccc',C:n=>cs.getPropertyValue(n).trim()}}
 function draw(id,pts,ymin,ymax,xmax,ticks,col){
-  const c=$(id);if(!c.clientWidth)return;const{g,w,h,tc,lc,C}=prep(c),pc=C(col)||'#c1121f';
-  const l=34,r=8,t=8,b=22,X=v=>l+(v/xmax)*(w-l-r),Yp=v=>t+(1-(v-ymin)/(ymax-ymin))*(h-t-b);
-  g.font='12px Literata, Georgia, serif';g.fillStyle=tc;g.strokeStyle=lc;g.lineWidth=1;
+  const c=$(id);if(!c.clientWidth)return;const{g,w,h,tc,lc,C}=prep(c),pc=C(col)||'#c1121f',small=w<520;
+  const l=34,r=8,t=16,b=22,X=v=>l+(v/xmax)*(w-l-r),Yp=v=>t+(1-(v-ymin)/(ymax-ymin))*(h-t-b);
+  g.font=(small?'13px':'12px')+' Literata, Georgia, serif';
+  if(xmax>100){g.fillStyle=C('--band')||'rgba(11,79,138,.08)';[[0,2.7],[88,92.5]].forEach(([a,z])=>g.fillRect(X(a),t,Math.max(3,X(z)-X(a)),h-t-b));g.fillStyle=tc;g.fillText('PAR1',X(0)+2,11);g.fillText('XTR',X(88)-4,11)}
+  g.fillStyle=tc;
+  g.strokeStyle=lc;g.lineWidth=1;
   ticks.forEach(v=>{g.fillText(String(v),6,Yp(v)+4);g.beginPath();g.setLineDash([2,3]);g.moveTo(l,Yp(v));g.lineTo(w-r,Yp(v));g.stroke();g.setLineDash([])});
   const step=w<380?(xmax>100?75:25):(xmax>100?50:25);for(let m=0;m<=xmax;m+=step)g.fillText(m+(m===0?'':' Mb'),X(m)-6,h-6);
-  g.fillStyle=pc;g.globalAlpha=0.55;pts.forEach(([x,y])=>{if(y<ymin||y>ymax)return;g.fillRect(X(x),Yp(y),1.7,1.7)});g.globalAlpha=1;
+  const ps=small?2.6:2;g.fillStyle=pc;g.globalAlpha=0.75;pts.forEach(([x,y])=>{if(y<ymin||y>ymax)return;g.fillRect(X(x)-ps/2,Yp(y)-ps/2,ps,ps)});g.globalAlpha=1;
 }
 function drawScatter(cs){
   const c=$('cs');if(!c.clientWidth||!cs.coh)return;const{g,w,h,tc,lc,C}=prep(c),male=cs.sex==='M',pts=cs.coh.concat([cs.p]);
@@ -215,9 +219,9 @@ function drawScatter(cs){
   nice(x0,x1,w<420?4:6).forEach(v=>g.fillText(String(Math.round(v*100)/100),X(v)-10,h-18));
   nice(y0,y1,4).forEach(v=>g.fillText(male?String(Math.round(v*10)/10):String(Math.round(v)),4,Y(v)+4));
   g.fillText('mean X LRR →',w-r-90,h-4);g.fillText(male?'↑ mean Y LRR':'↑ het BAF count',l+6,t+14);
-  g.fillStyle=C('--dot')||'#999';g.globalAlpha=0.6;cs.coh.forEach(p=>{g.beginPath();g.arc(X(p.mx),Y(male?p.my:p.hc),2.2,0,7);g.fill()});g.globalAlpha=1;
+  const rr=w<520?3:2.5;g.fillStyle=C('--dot')||'#555';g.globalAlpha=0.5;cs.coh.forEach(p=>{g.beginPath();g.arc(X(p.mx),Y(male?p.my:p.hc),rr,0,7);g.fill()});g.globalAlpha=1;
   const tx=X(cs.p.mx),ty=Y(male?cs.p.my:cs.p.hc);g.strokeStyle=C('--x')||'#c1121f';g.fillStyle=C('--x')||'#c1121f';g.lineWidth=2.5;
-  g.beginPath();g.arc(tx,ty,9,0,7);g.stroke();g.beginPath();g.arc(tx,ty,3.5,0,7);g.fill();
+  g.lineWidth=3;g.beginPath();g.arc(tx,ty,11,0,7);g.stroke();g.beginPath();g.arc(tx,ty,4.5,0,7);g.fill();
 }
 let CUR=null;
 function render(){if(!CUR)return;const cs=CUR;
@@ -226,7 +230,7 @@ function render(){if(!CUR)return;const cs=CUR;
 function showCase(cs,label){
   CUR=cs;const m=cs.mode;$('scwrap').hidden=m==='profile';$('prwrap').hidden=m==='cluster';
   $('sclbl').textContent=cs.sex==='M'?'Registered males: mean X LRR against mean Y LRR (Zhao, Sánchez, Berry). Red ring = this person.':'Registered females: mean X LRR against heterozygous BAF count at 0.49–0.51 (Tuke). Red ring = this person.';
-  $('regsex').textContent=m==='profile'?'':'Registered sex: '+(cs.sex==='M'?'male':'female');
+  $('regsex').textContent='Registered sex: '+(cs.sex==='M'?'male':'female');
   $('caseno').innerHTML='<b>'+esc(label)+'</b>';requestAnimationFrame(render);
 }
 function optList(cs,lv){let o=pool(lv);if(cs.mode==='cluster')o=o.filter(i=>T[i].sex===cs.sex);return o}
@@ -298,16 +302,16 @@ function hostNext(){H.qn++;if(H.qn>H.N){hostFinal();return}
   const q=H.deck[H.qn-1];H.phase='question';H.ans[H.qn]={};H.cs=buildCase(q.id,H.mode,H.lv,q.seed);
   showCase(H.cs,'Question '+H.qn+' of '+H.N);$('board').innerHTML='';$('fb').textContent='Players are answering. The plots on their screens match yours.';
   $('opts').innerHTML=optList(H.cs,H.lv).map(i=>'<button data-id="'+i+'" disabled>'+esc(T[i].name)+'<span class="cnt"></span></button>').join('');
-  $('next').hidden=false;$('next').textContent='Reveal now';H.deadline=Date.now()+H.T*1000;
-  const s=()=>({phase:'question',qn:H.qn,N:H.N,mode:H.mode,lv:H.lv,T:H.T,seed:q.seed,c:enc(IDS.indexOf(q.id),q.seed),rem:Math.max(0,H.deadline-Date.now())});
+  $('next').hidden=false;$('next').textContent='Reveal now';H.deadline=H.T?Date.now()+H.T*1000:Infinity;H.qstart=Date.now();
+  const s=()=>({phase:'question',qn:H.qn,N:H.N,mode:H.mode,lv:H.lv,T:H.T,seed:q.seed,c:enc(IDS.indexOf(q.id),q.seed),rem:H.T?Math.max(0,H.deadline-Date.now()):0});
   emitState(s());clearInterval(H.tick);let k=0;
   H.tick=setInterval(()=>{const rem=H.deadline-Date.now();tickUI(rem,H.T);collect();k++;if(k%12===0)emitState(s());
-    const ps=players();if(rem<=0||(ps.length&&ps.every(p=>H.ans[H.qn][p.peer])))hostReveal()},250);lobbyChips()}
-function collect(){if(H.phase!=='question')return;players().forEach(p=>{const a=p.a;if(a&&a.q===H.qn&&!H.ans[H.qn][p.peer])H.ans[H.qn][p.peer]={id:a.id,ms:Math.min(H.T*1000,Math.max(0,a.ms)),nick:p.nick}});
+    const ps=players();if((H.T&&rem<=0)||(ps.length&&ps.every(p=>H.ans[H.qn][p.peer])))hostReveal()},250);lobbyChips()}
+function collect(){if(H.phase!=='question')return;players().forEach(p=>{const a=p.a;if(a&&a.q===H.qn&&!H.ans[H.qn][p.peer])H.ans[H.qn][p.peer]={id:a.id,ms:H.T?Math.min(H.T*1000,Math.max(0,a.ms)):Math.max(0,a.ms),nick:p.nick}});
   const ps=players(),n=ps.filter(p=>H.ans[H.qn][p.peer]).length;$('answered').textContent=n+' of '+ps.length+' answered'}
 function board(){return Object.entries(H.scores).sort((a,b)=>b[1].s-a[1].s)}
 function hostReveal(){if(H.phase!=='question')return;clearInterval(H.tick);collect();H.phase='reveal';const q=H.deck[H.qn-1],res={},dist={};
-  Object.entries(H.ans[H.qn]).forEach(([pid,a])=>{dist[a.id]=(dist[a.id]||0)+1;const ok=a.id===q.id,pts=ok?Math.round(1000-500*a.ms/(H.T*1000)):0;
+  Object.entries(H.ans[H.qn]).forEach(([pid,a])=>{dist[a.id]=(dist[a.id]||0)+1;const ok=a.id===q.id,pts=ok?(H.T?Math.round(1000-500*a.ms/(H.T*1000)):1000):0;
     const sc=H.scores[pid]||(H.scores[pid]={n:a.nick,s:0,c:0});sc.n=a.nick;sc.s+=pts;if(ok)sc.c++;res[pid]=[pts]});
   players().forEach(p=>{if(!H.scores[p.peer])H.scores[p.peer]={n:p.nick,s:0,c:0}});
   const b=board();b.forEach(([pid,v],i)=>{res[pid]=[(res[pid]||[0])[0],i+1,v.s]});
@@ -318,7 +322,7 @@ function hostReveal(){if(H.phase!=='question')return;clearInterval(H.tick);colle
 function hostFinal(){H.phase='final';clearInterval(H.tick);const b=board(),res={};b.forEach(([pid,v],i)=>res[pid]=[0,i+1,v.s,v.c]);
   emitState({phase:'final',N:H.N,top:b.slice(0,10).map(([,v])=>[v.n,v.s,v.c]),res,n:b.length});
   finalScreen(b.slice(0,10).map(([,v])=>[v.n,v.s,v.c]),null,b.length,H.N,true)}
-function tickUI(rem,Tsec){const s=Math.max(0,Math.ceil(rem/1000));$('secs').textContent=s;$('tbar').style.width=Math.max(0,Math.min(100,rem/(Tsec*1000)*100))+'%'}
+function tickUI(rem,Tsec){const nl=!Tsec;$('tbar').parentElement.hidden=nl;if(nl){$('secs').textContent='No time limit';$('secs').style.fontSize='20px';return}$('secs').style.fontSize='';const s=Math.max(0,Math.ceil(rem/1000));$('secs').textContent=s;$('tbar').style.width=Math.max(0,Math.min(100,rem/(Tsec*1000)*100))+'%'}
 function showJoin(){$('liveHome').hidden=true;$('joinBox').hidden=false;$('liveMsg').textContent='Enter the game code shown on the screen and a nickname.';$('gcodeIn').focus()}
 function joinGame(){if(!needPeer())return;const code=$('gcodeIn').value.trim().toUpperCase(),n=cleanNick($('nick').value);
   if(!/^[A-Z]{4}$/.test(code)){$('nickErr').textContent='Enter the 4-letter game code.';return}
@@ -339,20 +343,20 @@ function onState(s){if(!s||typeof s!=='object')return;
   if(s.phase==='question'&&s.qn===P.qn&&P.phase==='reveal')return;
   if(s.phase==='question'){
     if(P.qn!==s.qn||P.phase!=='question'){const id=IDS[dec(+s.c,+s.seed)];if(!id)return;
-      P.qn=s.qn;P.phase='question';P.mode=s.mode;P.lv=s.lv;P.T=+s.T||60;P.id=id;P.answered=null;P.cs=buildCase(id,s.mode,s.lv,+s.seed);P.start=Date.now()-(P.T*1000-(+s.rem||0));
+      P.qn=s.qn;P.phase='question';P.mode=s.mode;P.lv=s.lv;P.T=s.T===0?0:(+s.T||60);P.id=id;P.answered=null;P.cs=buildCase(id,s.mode,s.lv,+s.seed);P.start=P.T?Date.now()-(P.T*1000-(+s.rem||0)):Date.now();
       show('game');$('timerWrap').hidden=false;$('next').hidden=true;$('board').innerHTML='';$('answered').textContent='';showCase(P.cs,'Question '+s.qn+' of '+s.N);
-      $('score').innerHTML='Playing as <b>'+esc(LIVE.nick)+'</b>';$('fb').textContent='Pick an answer before the time runs out.';
+      $('score').innerHTML='Playing as <b>'+esc(LIVE.nick)+'</b>';$('fb').textContent=P.T?'Pick an answer before the time runs out.':'Pick an answer. No time limit this game.';
       $('opts').innerHTML=optList(P.cs,P.lv).map(i=>'<button data-id="'+i+'">'+esc(T[i].name)+'</button>').join('');
-      clearInterval(P.tick);P.tick=setInterval(()=>{const rem=P.deadline-Date.now();tickUI(rem,P.T);if(rem<=0&&!P.answered){document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);$('fb').textContent='Time is up. Waiting for the answer…'}},250)}
-    P.deadline=Date.now()+(+s.rem||0)}
-  else if(s.phase==='reveal'){if(P.phase==='reveal'&&P.qn===s.qn)return;clearInterval(P.tick);tickUI(0,P.T||60);
+      clearInterval(P.tick);P.tick=setInterval(()=>{const rem=P.deadline-Date.now();tickUI(rem,P.T);if(P.T&&rem<=0&&!P.answered){document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);$('fb').textContent='Time is up. Waiting for the answer…'}},250)}
+    P.deadline=P.T?Date.now()+(+s.rem||0):Infinity}
+  else if(s.phase==='reveal'){if(P.phase==='reveal'&&P.qn===s.qn)return;clearInterval(P.tick);tickUI(0,P.T);
     const id=IDS[dec(+s.c,+s.seed)];if(!id)return;if(P.qn!==s.qn||!P.cs){P.cs=buildCase(id,s.mode,s.lv,+s.seed);P.mode=s.mode;P.lv=s.lv;P.answered=null;show('game');$('timerWrap').hidden=false;$('next').hidden=true;showCase(P.cs,'Question '+s.qn+' of '+s.N);$('opts').innerHTML=optList(P.cs,P.lv).map(i=>'<button data-id="'+i+'">'+esc(T[i].name)+'</button>').join('')}
     P.qn=s.qn;P.phase='reveal';const mine=s.res&&s.res[peer&&peer.id],pts=mine?+mine[0]||0:0,rank=mine?mine[1]:null,tot=mine?mine[2]:0;
     document.querySelectorAll('#opts button').forEach(b=>{b.disabled=true;if(b.dataset.id===id)b.classList.add('ok');else if(P.answered&&b.dataset.id===P.answered)b.classList.add('bad')});
     verdict(P.answered===id,id,P.answered,P.mode,P.cs,(P.answered===id?'+'+pts+' points. ':'')+(rank?'You are number '+rank+' of '+s.n+' with '+tot+' points. ':''));
     renderBoard(s.top||[],LIVE.nick)}
   else if(s.phase==='final'){if(P.phase==='final')return;P.phase='final';P.qn=0;clearInterval(P.tick);const mine=s.res&&s.res[peer&&peer.id];finalScreen(s.top||[],mine,s.n,s.N,false)}}
-function playerGuess(id,bt){if(P.phase!=='question'||P.answered||Date.now()>P.deadline)return;P.answered=id;const ms=Math.max(0,Date.now()-P.start);
+function playerGuess(id,bt){if(P.phase!=='question'||P.answered||(P.T&&Date.now()>P.deadline))return;P.answered=id;const ms=Math.max(0,Date.now()-P.start);
   try{hostConn.send({t:'ans',q:P.qn,id,ms})}catch(e){}
   document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);bt.classList.add('pick');$('fb').textContent='Answer locked in: '+T[id].name+'. Waiting for the others…'}
 function renderBoard(top,me){if(!top.length){$('board').innerHTML='';return}
