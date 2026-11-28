@@ -131,7 +131,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <b style="color:var(--ink);font-weight:600">Reading key</b>
 <ol>
 <li>Y LRR near 0 or above: a Y is present (above 0: two Y). Very low and noisy: no Y.</li>
-<li>The shaded PAR1 and XTR regions on X also carry an extra copy for every Y.</li>
+<li>PAR1 (0–2.7 Mb) and the XTR (88–92.5 Mb) on X also carry an extra copy for every Y.</li>
 <li>X LRR below, near or above 0: fewer, two or more X copies (about −0.5 for one, +0.3 for three).</li>
 <li>BAF bands = copies + 1. Bands split away from 0.5 but not at 0.33/0.67 point to mosaicism.</li>
 <li>Compare the arms either side of the centromere gap (about 58–61 Mb).</li>
@@ -202,7 +202,6 @@ function draw(id,pts,ymin,ymax,xmax,ticks,col){
   const c=$(id);if(!c.clientWidth)return;const{g,w,h,tc,lc,C}=prep(c),pc=C(col)||'#c1121f',small=w<520;
   const l=34,r=8,t=16,b=22,X=v=>l+(v/xmax)*(w-l-r),Yp=v=>t+(1-(v-ymin)/(ymax-ymin))*(h-t-b);
   g.font=(small?'13px':'12px')+' Literata, Georgia, serif';
-  if(xmax>100){g.fillStyle=C('--band')||'rgba(11,79,138,.08)';[[0,2.7],[88,92.5]].forEach(([a,z])=>g.fillRect(X(a),t,Math.max(3,X(z)-X(a)),h-t-b));g.fillStyle=tc;g.fillText('PAR1',X(0)+2,11);g.fillText('XTR',X(88)-4,11)}
   g.fillStyle=tc;
   g.strokeStyle=lc;g.lineWidth=1;
   ticks.forEach(v=>{g.fillText(String(v),6,Yp(v)+4);g.beginPath();g.setLineDash([2,3]);g.moveTo(l,Yp(v));g.lineTo(w-r,Yp(v));g.stroke();g.setLineDash([])});
