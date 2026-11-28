@@ -26,4 +26,342 @@ h2{font-size:22px;margin:0 0 8px;font-weight:600}
 .card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--card)}
 .card p{margin:0 0 12px;font-size:15px;color:var(--mute)}
 .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:14px;color:var(--mute)}
-select,input{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid
+select,input{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-bottom:8px}
+.top b{color:var(--ink);font-weight:600}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.lbl{font-size:13px;color:var(--mute);margin:4px 0}
+.fig{position:relative;height:200px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.fig.y{height:150px}.fig.sc{height:300px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:18px 0 12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+button.ok{background:var(--ok);color:var(--okt);border-color:var(--okt);opacity:1}
+button.bad{background:var(--bad);color:var(--badt);border-color:var(--badt);opacity:1}
+button.pick{border:2px solid var(--y);opacity:1}
+button .cnt{float:right;font-weight:600}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#fb{min-height:52px;font-size:16px;max-width:75ch}
+#fb strong{font-weight:600}#fb .src{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.timer{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 12px}
+.timer i{display:block;height:100%;background:var(--x);width:100%;transition:width .25s linear}
+.secs{font-size:clamp(28px,5vw,40px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(44px,8vw,72px);font-weight:600;line-height:1}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}th{color:var(--mute)}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--okt)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;background:var(--bg)}
+.me{font-weight:600;color:var(--y)}
+.key{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--mute)}
+.key ol,.key ul{margin:6px 0 0;padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:600px){.panels{grid-template-columns:minmax(0,1fr)}.fig{height:220px}.fig.sc{height:320px}}
+@media(prefers-reduced-motion:reduce){.timer i{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>Call the karyotype</h1>
+<p class="sub">Simulated SNP-array intensities built on the two-step workflow in Tuke 2019, Zhao 2022, Sánchez 2023 and Berry 2024: inspect LRR and BAF along X and Y.</p>
+
+<section id="home">
+<div class="cards">
+<div class="card">
+<h2>Practise alone</h2>
+<p>Your own round, no timer. Feedback after every answer and a summary at the end.</p>
+<div class="bar">
+<label>Level <select id="level"><option value="basic">Basic</option><option value="adv">Advanced</option></select></label>
+<label>Cases <select id="nq"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+</div>
+<button id="soloStart" class="primary">Start practice</button>
+</div>
+<div class="card" id="liveCard">
+<h2>Live game</h2>
+<p id="liveMsg">Run it on the projector. Players scan a QR code with their phone and join with a nickname. No login needed.</p>
+<div id="liveHome">
+<div class="bar">
+<label>Level <select id="hlevel"><option value="basic">Basic</option><option value="adv">Advanced</option></select></label>
+<label>Questions <select id="hnq"><option>5</option><option selected>10</option><option>15</option></select></label>
+<label>Time <select id="hsec"><option value="20">20 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="0">No limit</option></select></label>
+</div>
+<div class="row"><button id="hostOpen" class="primary">Host a game</button><button id="showJoin">Join with a code</button></div>
+</div>
+<div id="hostBox" hidden>
+<div class="row" style="align-items:flex-start;margin:4px 0 10px"><div id="qr" style="background:#fff;padding:10px;border-radius:6px;width:220px;height:220px"></div>
+<div style="flex:1;min-width:160px"><div class="lbl">Game code</div><div class="big" id="gcode" style="letter-spacing:.08em">····</div><p id="hostMsg" style="margin:8px 0 0">Opening the room…</p></div></div>
+<div class="lbl">Players in the lobby: <b id="pcount">0</b></div>
+<div class="chips" id="pchips"></div>
+<button id="hostStart" class="primary" disabled>Start game for everyone</button>
+</div>
+<div id="joinBox" hidden>
+<div class="row"><input id="gcodeIn" maxlength="4" placeholder="Code" autocomplete="off" style="width:7em;text-transform:uppercase"><input id="nick" maxlength="20" placeholder="Your nickname" autocomplete="off" style="flex:1"><button id="joinBtn" class="primary">Join</button></div>
+<div id="nickErr" style="color:var(--badt);font-size:14px;min-height:20px"></div>
+<div class="lbl">Players in the lobby: <b id="pcount2">0</b></div>
+<div class="chips" id="pchips2"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="game" hidden>
+<div class="top"><span id="caseno"><b>Case 1 of 10</b></span><span id="score"></span></div>
+<div id="timerWrap" hidden><div class="row" style="justify-content:space-between;margin:0"><span class="secs" id="secs">60</span><span id="answered" style="color:var(--mute);font-size:15px"></span></div><div class="timer"><i id="tbar"></i></div></div>
+<div id="scwrap"><div class="lbl" id="sclbl"></div><div class="fig sc"><canvas id="cs"></canvas></div></div>
+<div id="prwrap">
+<div class="panels" style="margin-top:12px">
+<div><div class="lbl">X chromosome, log R ratio</div><div class="fig"><canvas id="cl"></canvas></div></div>
+<div><div class="lbl">X chromosome, B allele frequency</div><div class="fig"><canvas id="cb"></canvas></div></div>
+</div>
+<div class="lbl" style="margin-top:12px">Y chromosome (male-specific region), log R ratio</div>
+<div class="fig y"><canvas id="cy"></canvas></div>
+</div>
+<div class="opts" id="opts"></div>
+<div id="fb" aria-live="polite"></div>
+<div id="board"></div>
+<div class="row"><button id="next" class="primary">Next case →</button><button id="leave">Back to start</button></div>
+</section>
+
+<section id="summary" hidden></section>
+
+</main>
+<script>
+{
+const T={
+XX:{name:'46,XX',sex:'F',y:0,cp:p=>[1,1],ex:'X LRR around 0 (two copies), three BAF bands (0, 0.5, 1), and Y LRR very low and noisy: no Y.',cx:'Inside the large central female cluster: normal mean X LRR and a high heterozygous BAF count.',src:'Tuke 2019; Sánchez 2023'},
+XY:{name:'46,XY',sex:'M',y:1,cp:p=>[1],ex:'X LRR around −0.5 and BAF only at 0 and 1, except heterozygotes in PAR1 and the XTR, where the Y adds a copy. Y LRR around 0.',cx:'Inside the large central male cluster: one X, one Y.',src:'Zhao 2022; Sánchez 2023'},
+X0:{name:'45,X',sex:'F',y:0,cp:p=>[1],ex:'Like XY on the X (LRR −0.5, BAF 0/1), but no heterozygotes in PAR1 or the XTR, and Y LRR is very low. No Y.',cx:'Far left in the female scatter: mean X LRR about −0.5 and almost no heterozygous BAF calls.',src:'Tuke 2019'},
+MOS:{name:'45,X/46,XX mosaic',sex:'F',y:0,mos:'loss',ex:'X LRR a little below 0. The middle BAF band is split in two, further from 0.5 the more 45,X cells. LRR below 0 separates it from XXX.',cx:'Between the XX and 45,X clusters: X LRR only modestly reduced, but the narrow 0.49–0.51 heterozygote count collapses because the split bands leave 0.5.',src:'Tuke 2019 (mosaic dosage from LRR)'},
+XXX:{name:'47,XXX',sex:'F',y:0,cp:p=>[1,1,1],ex:'X LRR above 0, four BAF bands at 0, 0.33, 0.67 and 1. No Y.',cx:'Right of the female cluster: raised mean X LRR, and few calls at exactly 0.5 because heterozygotes sit at 0.33/0.67.',src:'Tuke 2019; Sánchez 2023'},
+XXY:{name:'47,XXY',sex:'M',y:1,cp:p=>[1,1],ex:'X looks female (LRR around 0, three bands with heterozygotes), but Y LRR is around 0: there is a Y too. Heterozygotes on X plus a Y = Klinefelter.',cx:'Male scatter, shifted right: raised X LRR with a normal Y LRR.',src:'Zhao 2022; Sánchez 2023; Berry 2024'},
+XYY:{name:'47,XYY',sex:'M',y:2,cp:p=>[1],ex:'X looks male, but Y LRR is above 0 (two Y copies). PAR1 and the XTR have three copies (1 X + 2 Y): an LRR rise and bands at 0.33/0.67 there.',cx:'Male scatter, shifted up: normal X LRR, raised Y LRR.',src:'Zhao 2022; Sánchez 2023; Berry 2024'},
+XXYY:{name:'48,XXYY',sex:'M',y:2,cp:p=>[1,1],ex:'X like XX and Y LRR above 0: two X and two Y. The XTR has four copies.',cx:'Male scatter, up and to the right: both X and Y LRR raised. Zhao labelled these 48,XXYY and excluded them.',src:'Zhao 2022'},
+IXQ:{name:'46,X,i(Xq)',sex:'F',y:0,cp:p=>p<60?[1]:[1,1,1],ex:'The arms differ: Xp has LRR −0.5 and BAF 0/1, Xq has raised LRR and four bands. Whole-chromosome means miss it.',cx:'Mean X LRR close to normal (the lost Xp and extra Xq cancel out), yet almost no heterozygous calls at 0.5. Only the BAF axis flags it.',src:'Tuke 2019 (arm-wise analysis)'},
+XPD:{name:'46,X,del(Xp)',sex:'F',y:0,del:true,ex:'A block at the start of Xp with LRR −0.5 and no heterozygotes, the rest of X normal.',cx:'Slightly below the XX cluster in LRR and with a reduced heterozygote count, in proportion to the deleted length.',src:'Tuke 2019 (partial deletions)'},
+XYM:{name:'46,XY/47,XXY mosaic',sex:'M',y:1,mos:'gain',adv:true,ex:'Male X with LRR a little above −0.5 and faint BAF bands drifting in from 0 and 1: some cells carry a second X. Y LRR normal.',cx:'Between the XY and XXY clusters, the in-between points Sánchez flagged for manual review.',src:'Zhou 2021 (mosaic X gain in males); Sánchez 2023'},
+NOI:{name:'Noisy sample, exclude',sex:'?',noisy:true,adv:true,ex:'LRR scatter is very wide and BAF bands are smeared, so copy number cannot be read. Exclude on QC (high LRR SD, low call rate) instead of calling it.',cx:'An isolated point off every cluster. Check sample QC before calling a karyotype.',src:'Wang 2007 (PennCNV QC); Sánchez 2023 (call-rate exclusion)'}};
+const IDS=Object.keys(T);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R=Math.random;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const lrrOf=c=>c<=0?-1.6:0.55*Math.log2(c/2);
+const yL=c=>c<=0?-1.6:0.55*Math.log2(c);
+const rnd=(a,b)=>a+R()*(b-a);
+function person(id,lv,full){
+  const k=T[id],adv=lv==='adv';let base=k,noisy=false,yc=k.y;
+  if(k.noisy){noisy=true;base=R()<0.5?T.XX:T.XY;yc=base.y}
+  const f=k.mos==='loss'?(adv?rnd(0.1,0.3):rnd(0.3,0.7)):k.mos==='gain'?(adv?rnd(0.15,0.35):rnd(0.3,0.6)):0;
+  const bp=k.del?rnd(20,45):0;
+  const cp=p=>{if(k.mos==='loss')return[1,1-f];if(k.mos==='gain')return[1,f];if(k.del)return p<bp?[1]:[1,1];return base.cp(p)};
+  const sdL=noisy?0.55:adv?0.27:0.22,sdB=noisy?0.09:0.025,nS=full?2600:450,L=[],B=[];let sumL=0,nL=0,het=0;
+  for(let i=0;i<nS;i++){
+    const p=R()*156;if(p>58&&p<61.5)continue;
+    const par=p<2.7||p>155.7,xtr=p>88&&p<92.5,w=cp(p).slice();if(par||xtr)for(let j=0;j<yc;j++)w.push(1);
+    const af=0.05+R()*0.9;let tw=0,bw=0;w.forEach(x=>{tw+=x;if(R()<af)bw+=x});
+    const l=lrrOf(tw)+gauss()*sdL,b=Math.min(1,Math.max(0,bw/tw+gauss()*sdB));
+    if(!par&&!xtr){sumL+=lrrOf(tw);nL++;if(b>=0.49&&b<=0.51)het++}
+    if(full){L.push([p,l]);B.push([p,b])}
+  }
+  const Y=[];if(full)for(let i=0;i<450;i++)Y.push([3+R()*54,yc===0?yL(0)+gauss()*0.45:yL(yc)+gauss()*sdL]);
+  let mx=sumL/nL+gauss()*(adv?0.035:0.025),my=yc===0?-1.6+gauss()*0.15:yL(yc)+gauss()*0.04,hc=het/nL*18000*(1+gauss()*0.06);
+  if(noisy){mx+=rnd(-0.25,0.25);my=rnd(-1.0,-0.45);hc*=rnd(0.4,0.7)}
+  return{id,L,B,Y,f,bp,mx,my,hc,sex:noisy?base.sex:k.sex};
+}
+const pool=lv=>IDS.filter(i=>lv==='adv'||!T[i].adv);
+function cohort(sex,lv,shift){
+  const pts=[],eu=sex==='M'?'XY':'XX';for(let i=0;i<700;i++)pts.push(person(eu,lv,false));
+  pool(lv).filter(i=>T[i].sex===sex&&!T[i].noisy&&i!==eu).forEach(i=>{for(let j=0;j<14;j++)pts.push(person(i,lv,false))});
+  pts.forEach(p=>{p.mx+=shift.x;p.my+=shift.y});return pts;
+}
+function buildCase(id,mode,lv,seed){
+  R=seed==null?Math.random:mulberry(seed);
+  const p=person(id,lv,mode!=='cluster'),sex=T[id].noisy?p.sex:T[id].sex;let coh=null;
+  if(mode!=='profile'){const sh={x:rnd(-0.08,0.08),y:sex==='M'?rnd(-0.1,0.1):0};p.mx+=sh.x;p.my+=sh.y;coh=cohort(sex,lv,sh)}
+  R=Math.random;return{p,coh,sex,mode};
+}
+function prep(c){const d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.body);return{g,w,h,tc:cs.getPropertyValue('--mute').trim()||'#888',lc:cs.getPropertyValue('--line').trim()||'#ccc',C:n=>cs.getPropertyValue(n).trim()}}
+function draw(id,pts,ymin,ymax,xmax,ticks,col){
+  const c=$(id);if(!c.clientWidth)return;const{g,w,h,tc,lc,C}=prep(c),pc=C(col)||'#c1121f',small=w<520;
+  const l=34,r=8,t=16,b=22,X=v=>l+(v/xmax)*(w-l-r),Yp=v=>t+(1-(v-ymin)/(ymax-ymin))*(h-t-b);
+  g.font=(small?'13px':'12px')+' Literata, Georgia, serif';
+  g.fillStyle=tc;
+  g.strokeStyle=lc;g.lineWidth=1;
+  ticks.forEach(v=>{g.fillText(String(v),6,Yp(v)+4);g.beginPath();g.setLineDash([2,3]);g.moveTo(l,Yp(v));g.lineTo(w-r,Yp(v));g.stroke();g.setLineDash([])});
+  const step=w<380?(xmax>100?75:25):(xmax>100?50:25);for(let m=0;m<=xmax;m+=step)g.fillText(m+(m===0?'':' Mb'),X(m)-6,h-6);
+  const ps=small?2.6:2;g.fillStyle=pc;g.globalAlpha=0.75;pts.forEach(([x,y])=>{if(y<ymin||y>ymax)return;g.fillRect(X(x)-ps/2,Yp(y)-ps/2,ps,ps)});g.globalAlpha=1;
+}
+function drawScatter(cs){
+  const c=$('cs');if(!c.clientWidth||!cs.coh)return;const{g,w,h,tc,lc,C}=prep(c),male=cs.sex==='M',pts=cs.coh.concat([cs.p]);
+  const xs=pts.map(p=>p.mx),ys=pts.map(p=>male?p.my:p.hc),pad=(a,b,f)=>{const d=(b-a)*f;return[a-d,b+d]};
+  const[x0,x1]=pad(Math.min(...xs),Math.max(...xs),0.08),[y0,y1]=pad(Math.min(...ys),Math.max(...ys),0.08);
+  const l=50,r=10,t=10,b=34,X=v=>l+(v-x0)/(x1-x0)*(w-l-r),Y=v=>t+(1-(v-y0)/(y1-y0))*(h-t-b);
+  g.strokeStyle=lc;g.lineWidth=1;g.strokeRect(l,t,w-l-r,h-t-b);g.font='12px Literata, Georgia, serif';g.fillStyle=tc;
+  const nice=(a,b,n)=>{const s=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const m=[1,2,5,10].find(m=>(b-a)/(m*s)<=n)*s;const o=[];for(let v=Math.ceil(a/m)*m;v<=b;v+=m)o.push(+v.toFixed(6));return o};
+  nice(x0,x1,w<420?4:6).forEach(v=>g.fillText(String(Math.round(v*100)/100),X(v)-10,h-18));
+  nice(y0,y1,4).forEach(v=>g.fillText(male?String(Math.round(v*10)/10):String(Math.round(v)),4,Y(v)+4));
+  g.fillText('mean X LRR →',w-r-90,h-4);g.fillText(male?'↑ mean Y LRR':'↑ het BAF count',l+6,t+14);
+  const rr=w<520?3:2.5;g.fillStyle=C('--dot')||'#555';g.globalAlpha=0.5;cs.coh.forEach(p=>{g.beginPath();g.arc(X(p.mx),Y(male?p.my:p.hc),rr,0,7);g.fill()});g.globalAlpha=1;
+  const tx=X(cs.p.mx),ty=Y(male?cs.p.my:cs.p.hc);g.strokeStyle=C('--x')||'#c1121f';g.fillStyle=C('--x')||'#c1121f';g.lineWidth=2.5;
+  g.lineWidth=3;g.beginPath();g.arc(tx,ty,11,0,7);g.stroke();g.beginPath();g.arc(tx,ty,4.5,0,7);g.fill();
+}
+let CUR=null;
+function render(){if(!CUR)return;const cs=CUR;
+  if(cs.mode!=='cluster'){draw('cl',cs.p.L,-1.5,1.2,156,[-1,0,1],'--x');draw('cb',cs.p.B,0,1,156,[0,0.5,1],'--x');draw('cy',cs.p.Y,-3,1.2,57,[-2,0,1],'--y')}
+  if(cs.mode!=='profile')drawScatter(cs)}
+function showCase(cs,label){
+  CUR=cs;const m=cs.mode;$('scwrap').hidden=m==='profile';$('prwrap').hidden=m==='cluster';
+  $('sclbl').textContent=cs.sex==='M'?'Registered males: mean X LRR against mean Y LRR (Zhao, Sánchez, Berry). Red ring = this person.':'Registered females: mean X LRR against heterozygous BAF count at 0.49–0.51 (Tuke). Red ring = this person.';
+  $('caseno').innerHTML='<b>'+esc(label)+'</b>';requestAnimationFrame(render);
+}
+function optList(cs,lv){let o=pool(lv);if(cs.mode==='cluster')o=o.filter(i=>T[i].sex===cs.sex);return o}
+function explain(id,mode,cs){const k=T[id];let m=mode==='cluster'?k.cx:mode==='both'?k.cx+' '+k.ex:k.ex;
+  if(k.mos==='loss')m+=' Here about '+Math.round(cs.p.f*100)+'% of cells were 45,X.';
+  if(k.mos==='gain')m+=' Here about '+Math.round(cs.p.f*100)+'% of cells carried the extra X.';
+  if(k.del)m+=' Deletion here: 0 to '+Math.round(cs.p.bp)+' Mb.';return m}
+function verdict(ok,tr,gs,mode,cs,extra){const fb=$('fb');fb.innerHTML='';const s=document.createElement('strong');
+  s.textContent=(ok?'Correct. ':gs?'Wrong. It was '+T[tr].name+', you answered '+T[gs].name+'. ':'Time is up. It was '+T[tr].name+'. ')+(extra||'');
+  const sp=document.createElement('span');sp.className='src';sp.textContent='Based on: '+T[tr].src;fb.append(s,document.createTextNode(explain(tr,mode,cs)),sp)}
+function show(sec){['home','game','summary'].forEach(s=>$(s).hidden=s!==sec)}
+/* ---------- solo ---------- */
+let S=null;
+function soloStart(){S={mode:'profile',lv:$('level').value,N:+$('nq').value,score:0,cn:1,log:[]};
+  const ids=pool(S.lv).filter(i=>S.mode!=='cluster'||!T[i].noisy);let d=[];while(d.length<S.N)d.push(...ids.slice().sort(()=>Math.random()-0.5));S.deck=d.slice(0,S.N);
+  LIVE.role='solo';show('game');$('timerWrap').hidden=true;$('board').innerHTML='';$('next').hidden=false;soloCase()}
+function soloCase(){S.answered=false;const id=S.deck[S.cn-1],cs=buildCase(id,S.mode,S.lv,null);S.cs=cs;S.id=id;
+  showCase(cs,'Case '+S.cn+' of '+S.N);$('score').innerHTML='Score <b>'+S.score+' / '+S.log.length+'</b>';
+  $('fb').textContent=S.mode==='cluster'?'Where does the ringed person sit relative to the clusters?':'Pick the karyotype you think this is.';
+  $('next').textContent=S.cn===S.N?'See results →':'Next case →';
+  $('opts').innerHTML=optList(cs,S.lv).map(i=>'<button data-id="'+i+'">'+esc(T[i].name)+'</button>').join('')}
+function soloGuess(id,bt){if(S.answered)return;S.answered=true;const ok=id===S.id;if(ok)S.score++;S.log.push({tr:S.id,gs:id,ok});
+  bt.classList.add(ok?'ok':'bad');document.querySelectorAll('#opts button').forEach(b=>{if(b.dataset.id===S.id)b.classList.add('ok')});
+  verdict(ok,S.id,id,S.mode,S.cs);$('score').innerHTML='Score <b>'+S.score+' / '+S.log.length+'</b>'}
+function soloSummary(){show('summary');const N=S.N,pct=Math.round(100*S.score/N);
+  const vd=pct>=90?'Excellent. You read these plots like a cytogeneticist.':pct>=70?'Good. A few karyotypes still trip you up.':pct>=50?'Halfway there. Review the missed cases below.':'Keep practising.';
+  const by=IDS.map(i=>{const r=S.log.filter(l=>l.tr===i);return{i,n:r.length,c:r.filter(l=>l.ok).length}}).filter(x=>x.n);
+  const miss=S.log.map((l,i)=>({...l,i})).filter(l=>!l.ok),conf={};miss.forEach(l=>{const k=T[l.tr].name+' → '+T[l.gs].name;conf[k]=(conf[k]||0)+1});
+  const top=Object.entries(conf).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $('summary').innerHTML='<h2 style="font-size:28px">Round complete</h2><div class="big">'+S.score+' / '+N+'</div><p>'+pct+'% correct. '+vd+'</p>'
+  +'<table><thead><tr><th>Karyotype</th><th class="n">Correct</th><th style="width:40%"></th></tr></thead><tbody>'+by.map(x=>'<tr><td>'+esc(T[x.i].name)+'</td><td class="n">'+x.c+' / '+x.n+'</td><td><div class="meter"><i style="width:'+Math.round(100*x.c/x.n)+'%"></i></div></td></tr>').join('')+'</tbody></table>'
+  +(top.length?'<p><b style="font-weight:600">Most common mix-ups:</b> '+top.map(([k,v])=>esc(k)+(v>1?' ('+v+'×)':'')).join('; ')+'.</p>':'')
+  +(miss.length?'<h3 style="font-size:18px;font-weight:600">Cases you missed</h3><ul style="padding-left:20px">'+miss.map(l=>'<li style="margin:6px 0">Case '+(l.i+1)+': you said '+esc(T[l.gs].name)+', it was '+esc(T[l.tr].name)+'. '+esc(S.mode==='profile'?T[l.tr].ex:T[l.tr].cx)+'</li>').join('')+'</ul>':'<p>No misses. Try the advanced level or a longer round.</p>')
+  +'<div class="row"><button id="again" class="primary">Play another round</button><button id="home2">Back to start</button></div>';
+  $('again').onclick=soloStart;$('home2').onclick=()=>show('home')}
+/* ---------- live (peer-to-peer, host browser is the server) ---------- */
+const LIVE={role:'none',nick:'',joined:false};
+const H={conns:new Map(),phase:'lobby'};const P={qn:0,phase:'lobby'};
+let peer=null,hostConn=null;
+const enc=(i,seed)=>i^(seed&255),dec=(c,seed)=>c^(seed&255);
+const PFX='call-the-karyotype-v1-';
+const cleanNick=n=>String(n||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,20);
+function players(){return[...H.conns.entries()].filter(([,e])=>e.nick).map(([peerId,e])=>({peer:peerId,nick:e.nick,a:e.a}))}
+function chipsHTML(names,me){return(me?'<span class="chip me">'+esc(me)+' (you)</span>':'')+(names.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')||(me?'':'<span style="color:var(--mute);font-size:14px">Nobody yet</span>'))}
+function lobbyChips(){const ps=players();$('pcount').textContent=ps.length;$('pchips').innerHTML=chipsHTML(ps.map(p=>p.nick));$('hostStart').disabled=!ps.length;
+  if(H.phase==='question'){const n=ps.filter(p=>p.a&&p.a.q===H.qn).length;$('answered').textContent=n+' of '+ps.length+' answered'}
+  if(H.phase==='lobby'||H.phase==='final')sendAll({phase:'lobby',names:ps.map(p=>p.nick)},false)}
+function sendAll(s,keep){if(keep!==false)H.last=s;H.conns.forEach(e=>{try{if(e.conn.open)e.conn.send(s)}catch(err){}})}
+function emitState(s){sendAll(s,true)}
+function needPeer(){if(typeof Peer==='undefined'){$('liveMsg').textContent='The live game needs an internet connection (it loads PeerJS). Practice mode works offline.';return false}return true}
+function hostOpen(){if(!needPeer())return;$('liveHome').hidden=true;$('hostBox').hidden=false;
+  const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+  if(peer)try{peer.destroy()}catch(e){}
+  peer=new Peer(PFX+code.toLowerCase());
+  peer.on('open',()=>{$('gcode').textContent=code;const url=location.origin+location.pathname+'?game='+code;
+    $('qr').innerHTML='';if(typeof QRCode!=='undefined')new QRCode($('qr'),{text:url,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
+    $('hostMsg').textContent='Players scan the code or open this page and enter '+code+'. Start when everyone is in.';LIVE.role='hostlobby';lobbyChips()});
+  peer.on('connection',c=>{c.on('data',d=>hostData(c,d));c.on('close',()=>{H.conns.delete(c.peer);lobbyChips()})});
+  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){hostOpen();return}$('hostMsg').textContent='Connection problem ('+(e&&e.type||'unknown')+'). Check the network, or try Host again.'});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+function hostData(c,d){if(!d||typeof d!=='object')return;
+  if(d.t==='hello'){const nick=cleanNick(d.nick);if(!nick)return;H.conns.set(c.peer,{conn:c,nick,a:null});lobbyChips();if(H.last&&H.phase!=='lobby')try{c.send(H.last)}catch(e){}}
+  else if(d.t==='ans'){const e=H.conns.get(c.peer);if(e&&H.phase==='question'&&d.q===H.qn&&IDS.includes(d.id)&&!H.ans[H.qn][c.peer]){e.a={q:d.q,id:d.id,ms:+d.ms||0};collect()}}}
+function hostStart(){H.mode='profile';H.lv=$('hlevel').value;H.N=+$('hnq').value;H.T=+$('hsec').value;H.qn=0;H.scores={};H.ans={};H.last=null;
+  H.conns.forEach(e=>e.a=null);
+  const ids=pool(H.lv).filter(i=>H.mode!=='cluster'||!T[i].noisy);let d=[];while(d.length<H.N)d.push(...ids.slice().sort(()=>Math.random()-0.5));
+  H.deck=d.slice(0,H.N).map(id=>({id,seed:Math.floor(Math.random()*2e9)}));LIVE.role='host';show('game');$('timerWrap').hidden=false;$('score').textContent='You are hosting, code '+$('gcode').textContent;hostNext()}
+function hostNext(){H.qn++;if(H.qn>H.N){hostFinal();return}
+  const q=H.deck[H.qn-1];H.phase='question';H.ans[H.qn]={};H.cs=buildCase(q.id,H.mode,H.lv,q.seed);
+  showCase(H.cs,'Question '+H.qn+' of '+H.N);$('board').innerHTML='';$('fb').textContent='Players are answering. The plots on their screens match yours.';
+  $('opts').innerHTML=optList(H.cs,H.lv).map(i=>'<button data-id="'+i+'" disabled>'+esc(T[i].name)+'<span class="cnt"></span></button>').join('');
+  $('next').hidden=false;$('next').textContent='Reveal now';H.deadline=H.T?Date.now()+H.T*1000:Infinity;H.qstart=Date.now();
+  const s=()=>({phase:'question',qn:H.qn,N:H.N,mode:H.mode,lv:H.lv,T:H.T,seed:q.seed,c:enc(IDS.indexOf(q.id),q.seed),rem:H.T?Math.max(0,H.deadline-Date.now()):0});
+  emitState(s());clearInterval(H.tick);let k=0;
+  H.tick=setInterval(()=>{const rem=H.deadline-Date.now();tickUI(rem,H.T);collect();k++;if(k%12===0)emitState(s());
+    const ps=players();if((H.T&&rem<=0)||(ps.length&&ps.every(p=>H.ans[H.qn][p.peer])))hostReveal()},250);lobbyChips()}
+function collect(){if(H.phase!=='question')return;players().forEach(p=>{const a=p.a;if(a&&a.q===H.qn&&!H.ans[H.qn][p.peer])H.ans[H.qn][p.peer]={id:a.id,ms:H.T?Math.min(H.T*1000,Math.max(0,a.ms)):Math.max(0,a.ms),nick:p.nick}});
+  const ps=players(),n=ps.filter(p=>H.ans[H.qn][p.peer]).length;$('answered').textContent=n+' of '+ps.length+' answered'}
+function board(){return Object.entries(H.scores).sort((a,b)=>b[1].s-a[1].s)}
+function hostReveal(){if(H.phase!=='question')return;clearInterval(H.tick);collect();H.phase='reveal';const q=H.deck[H.qn-1],res={},dist={};
+  Object.entries(H.ans[H.qn]).forEach(([pid,a])=>{dist[a.id]=(dist[a.id]||0)+1;const ok=a.id===q.id,pts=ok?(H.T?Math.round(1000-500*a.ms/(H.T*1000)):1000):0;
+    const sc=H.scores[pid]||(H.scores[pid]={n:a.nick,s:0,c:0});sc.n=a.nick;sc.s+=pts;if(ok)sc.c++;res[pid]=[pts]});
+  players().forEach(p=>{if(!H.scores[p.peer])H.scores[p.peer]={n:p.nick,s:0,c:0}});
+  const b=board();b.forEach(([pid,v],i)=>{res[pid]=[(res[pid]||[0])[0],i+1,v.s]});
+  emitState({phase:'reveal',qn:H.qn,N:H.N,mode:H.mode,lv:H.lv,seed:q.seed,c:enc(IDS.indexOf(q.id),q.seed),dist,top:b.slice(0,8).map(([,v])=>[v.n,v.s]),res,n:b.length});
+  tickUI(0,H.T);document.querySelectorAll('#opts button').forEach(bt=>{const id=bt.dataset.id;bt.querySelector('.cnt').textContent=dist[id]||'';if(id===q.id)bt.classList.add('ok')});
+  verdict(true,q.id,q.id,H.mode,H.cs);$('fb').querySelector('strong').textContent='Answer: '+T[q.id].name+'. ';
+  renderBoard(b.slice(0,8).map(([,v])=>[v.n,v.s]),null);$('next').textContent=H.qn===H.N?'Show final results →':'Next question →'}
+function hostFinal(){H.phase='final';clearInterval(H.tick);const b=board(),res={};b.forEach(([pid,v],i)=>res[pid]=[0,i+1,v.s,v.c]);
+  emitState({phase:'final',N:H.N,top:b.slice(0,10).map(([,v])=>[v.n,v.s,v.c]),res,n:b.length});
+  finalScreen(b.slice(0,10).map(([,v])=>[v.n,v.s,v.c]),null,b.length,H.N,true)}
+function tickUI(rem,Tsec){const nl=!Tsec;$('tbar').parentElement.hidden=nl;if(nl){$('secs').textContent='No time limit';$('secs').style.fontSize='20px';return}$('secs').style.fontSize='';const s=Math.max(0,Math.ceil(rem/1000));$('secs').textContent=s;$('tbar').style.width=Math.max(0,Math.min(100,rem/(Tsec*1000)*100))+'%'}
+function showJoin(){$('liveHome').hidden=true;$('joinBox').hidden=false;$('liveMsg').textContent='Enter the game code shown on the screen and a nickname.';$('gcodeIn').focus()}
+function joinGame(){if(!needPeer())return;const code=$('gcodeIn').value.trim().toUpperCase(),n=cleanNick($('nick').value);
+  if(!/^[A-Z]{4}$/.test(code)){$('nickErr').textContent='Enter the 4-letter game code.';return}
+  if(!n){$('nickErr').textContent='Enter a nickname first.';return}
+  $('nickErr').textContent='';LIVE.nick=n;$('joinBtn').disabled=true;$('joinBtn').textContent='Joining…';
+  if(peer)try{peer.destroy()}catch(e){}
+  peer=new Peer();
+  peer.on('open',()=>{hostConn=peer.connect(PFX+code.toLowerCase(),{reliable:true});
+    hostConn.on('open',()=>{hostConn.send({t:'hello',nick:LIVE.nick});LIVE.joined=true;LIVE.role='player';P.phase='lobby';
+      $('joinBtn').textContent='Joined';$('gcodeIn').disabled=true;$('nick').disabled=true;$('liveMsg').textContent='You are in. Waiting for the host to start…';$('pchips2').innerHTML=chipsHTML([],LIVE.nick);$('pcount2').textContent=1});
+    hostConn.on('data',onState);
+    hostConn.on('close',()=>{$('fb').textContent='Lost the connection to the host. Reload the page to rejoin.';$('liveMsg').textContent='Lost the connection to the host. Reload the page to rejoin.'})});
+  peer.on('error',e=>{$('joinBtn').disabled=false;$('joinBtn').textContent='Join';
+    $('nickErr').textContent=e&&e.type==='peer-unavailable'?'No game with that code. Check the code on the screen.':'Could not connect ('+(e&&e.type||'unknown')+'). Your network may block peer-to-peer connections.'})}
+function onState(s){if(!s||typeof s!=='object')return;
+  if(s.phase==='lobby'){const names=(Array.isArray(s.names)?s.names:[]).map(cleanNick).filter(x=>x);const others=names.slice();const i=others.indexOf(LIVE.nick);if(i>-1)others.splice(i,1);
+    $('pchips2').innerHTML=chipsHTML(others,LIVE.nick);$('pcount2').textContent=names.length;return}
+  if(s.phase==='question'&&s.qn===P.qn&&P.phase==='reveal')return;
+  if(s.phase==='question'){
+    if(P.qn!==s.qn||P.phase!=='question'){const id=IDS[dec(+s.c,+s.seed)];if(!id)return;
+      P.qn=s.qn;P.phase='question';P.mode=s.mode;P.lv=s.lv;P.T=s.T===0?0:(+s.T||60);P.id=id;P.answered=null;P.cs=buildCase(id,s.mode,s.lv,+s.seed);P.start=P.T?Date.now()-(P.T*1000-(+s.rem||0)):Date.now();
+      show('game');$('timerWrap').hidden=false;$('next').hidden=true;$('board').innerHTML='';$('answered').textContent='';showCase(P.cs,'Question '+s.qn+' of '+s.N);
+      $('score').innerHTML='Playing as <b>'+esc(LIVE.nick)+'</b>';$('fb').textContent=P.T?'Pick an answer before the time runs out.':'Pick an answer. No time limit this game.';
+      $('opts').innerHTML=optList(P.cs,P.lv).map(i=>'<button data-id="'+i+'">'+esc(T[i].name)+'</button>').join('');
+      clearInterval(P.tick);P.tick=setInterval(()=>{const rem=P.deadline-Date.now();tickUI(rem,P.T);if(P.T&&rem<=0&&!P.answered){document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);$('fb').textContent='Time is up. Waiting for the answer…'}},250)}
+    P.deadline=P.T?Date.now()+(+s.rem||0):Infinity}
+  else if(s.phase==='reveal'){if(P.phase==='reveal'&&P.qn===s.qn)return;clearInterval(P.tick);tickUI(0,P.T);
+    const id=IDS[dec(+s.c,+s.seed)];if(!id)return;if(P.qn!==s.qn||!P.cs){P.cs=buildCase(id,s.mode,s.lv,+s.seed);P.mode=s.mode;P.lv=s.lv;P.answered=null;show('game');$('timerWrap').hidden=false;$('next').hidden=true;showCase(P.cs,'Question '+s.qn+' of '+s.N);$('opts').innerHTML=optList(P.cs,P.lv).map(i=>'<button data-id="'+i+'">'+esc(T[i].name)+'</button>').join('')}
+    P.qn=s.qn;P.phase='reveal';const mine=s.res&&s.res[peer&&peer.id],pts=mine?+mine[0]||0:0,rank=mine?mine[1]:null,tot=mine?mine[2]:0;
+    document.querySelectorAll('#opts button').forEach(b=>{b.disabled=true;if(b.dataset.id===id)b.classList.add('ok');else if(P.answered&&b.dataset.id===P.answered)b.classList.add('bad')});
+    verdict(P.answered===id,id,P.answered,P.mode,P.cs,(P.answered===id?'+'+pts+' points. ':'')+(rank?'You are number '+rank+' of '+s.n+' with '+tot+' points. ':''));
+    renderBoard(s.top||[],LIVE.nick)}
+  else if(s.phase==='final'){if(P.phase==='final')return;P.phase='final';P.qn=0;clearInterval(P.tick);const mine=s.res&&s.res[peer&&peer.id];finalScreen(s.top||[],mine,s.n,s.N,false)}}
+function playerGuess(id,bt){if(P.phase!=='question'||P.answered||(P.T&&Date.now()>P.deadline))return;P.answered=id;const ms=Math.max(0,Date.now()-P.start);
+  try{hostConn.send({t:'ans',q:P.qn,id,ms})}catch(e){}
+  document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);bt.classList.add('pick');$('fb').textContent='Answer locked in: '+T[id].name+'. Waiting for the others…'}
+function renderBoard(top,me){if(!top.length){$('board').innerHTML='';return}
+  $('board').innerHTML='<h3 style="font-size:18px;font-weight:600;margin:14px 0 0">Leaderboard</h3><table><tbody>'+top.map((r,i)=>'<tr><td style="width:2em">'+(i+1)+'</td><td'+(me&&r[0]===me?' class="me"':'')+'>'+esc(r[0])+'</td><td class="n">'+(+r[1]||0)+'</td></tr>').join('')+'</tbody></table>'}
+function finalScreen(top,mine,n,N,isHost){show('summary');
+  const head=isHost?'<h2 style="font-size:28px">Final results</h2><p>'+n+' players, '+N+' questions.</p>':'<h2 style="font-size:28px">Game over</h2>'+(mine?'<div class="big">#'+mine[1]+'</div><p>'+(+mine[2]||0)+' points, '+(+mine[3]||0)+' of '+N+' correct, out of '+n+' players.</p>':'<p>Thanks for playing.</p>');
+  $('summary').innerHTML=head+'<table><thead><tr><th></th><th>Player</th><th class="n">Correct</th><th class="n">Points</th></tr></thead><tbody>'+top.map((r,i)=>'<tr><td style="width:2em">'+(i+1)+'</td><td'+(!isHost&&r[0]===LIVE.nick?' class="me"':'')+'>'+esc(r[0])+'</td><td class="n">'+(+r[2]||0)+'</td><td class="n">'+(+r[1]||0)+'</td></tr>').join('')+'</tbody></table>'
+  +'<div class="row">'+(isHost?'<button id="again" class="primary">Play again with the same players</button>':'')+'<button id="home2">Back to start</button></div>';
+  if(isHost)$('again').onclick=()=>{H.phase='lobby';show('home');lobbyChips()};
+  $('home2').onclick=()=>{show('home');if(!isHost)$('liveMsg').textContent='You are still in. Waiting for the host to start the next game…'}}
+/* wiring */
+$('soloStart').onclick=soloStart;$('hostOpen').onclick=hostOpen;$('hostStart').onclick=hostStart;$('showJoin').onclick=showJoin;$('joinBtn').onclick=joinGame;
+['nick','gcodeIn'].forEach(i=>{$(i).addEventListener('input',()=>$('nickErr').textContent='');$(i).addEventListener('keydown',e=>{if(e.key==='Enter')joinGame()})});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(LIVE.role==='solo')soloGuess(b.dataset.id,b);else if(LIVE.role==='player')playerGuess(b.dataset.id,b)});
+$('next').onclick=()=>{if(LIVE.role==='solo'){if(!S.answered){$('fb').innerHTML='<strong style="color:var(--badt)">Pick an answer first.</strong>';return}if(S.cn===S.N){soloSummary();return}S.cn++;soloCase()}
+  else if(LIVE.role==='host'){if(H.phase==='question')hostReveal();else if(H.phase==='reveal')hostNext()}};
+$('leave').onclick=()=>{if(LIVE.role==='host'){clearInterval(H.tick);H.phase='lobby';LIVE.role='hostlobby';lobbyChips()}show('home')};
+const ro=new ResizeObserver(render);document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+{const g=new URLSearchParams(location.search).get('game');if(g&&/^[A-Za-z]{4}$/.test(g)){showJoin();$('gcodeIn').value=g.toUpperCase();$('nick').focus()}}
+}
+</script>
+</body>
+</html>
