@@ -64,7 +64,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <body>
 <main class="band">
 <h1>Call the karyotype</h1>
-<p class="sub">Simulated SNP-array intensities built on the two-step workflow in Tuke 2019, Zhao 2022, Sánchez 2023 and Berry 2024: screen each person against the cohort, then inspect LRR and BAF along X and Y.</p>
+<p class="sub">Simulated SNP-array intensities built on the two-step workflow in Tuke 2019, Zhao 2022, Sánchez 2023 and Berry 2024: inspect LRR and BAF along X and Y.</p>
 
 <section id="home">
 <div class="cards">
@@ -72,7 +72,6 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <h2>Practise alone</h2>
 <p>Your own round, no timer. Feedback after every answer and a summary at the end.</p>
 <div class="bar">
-<label>Mode <select id="mode"><option value="profile">Chromosome profiles</option><option value="cluster">Cohort scatter</option><option value="both" selected>Both steps</option></select></label>
 <label>Level <select id="level"><option value="basic">Basic</option><option value="adv">Advanced</option></select></label>
 <label>Cases <select id="nq"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
 </div>
@@ -83,7 +82,6 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <p id="liveMsg">Run it on the projector. Players scan a QR code with their phone and join with a nickname. No login needed.</p>
 <div id="liveHome">
 <div class="bar">
-<label>Mode <select id="hmode"><option value="profile">Chromosome profiles</option><option value="cluster">Cohort scatter</option><option value="both" selected>Both steps</option></select></label>
 <label>Level <select id="hlevel"><option value="basic">Basic</option><option value="adv">Advanced</option></select></label>
 <label>Questions <select id="hnq"><option>5</option><option selected>10</option><option>15</option></select></label>
 <label>Time <select id="hsec"><option value="20">20 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="0">No limit</option></select></label>
@@ -135,7 +133,6 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}td,th{pad
 <li>X LRR below, near or above 0: fewer, two or more X copies (about −0.5 for one, +0.3 for three).</li>
 <li>BAF bands = copies + 1. Bands split away from 0.5 but not at 0.33/0.67 point to mosaicism.</li>
 <li>Compare the arms either side of the centromere gap (about 58–61 Mb).</li>
-<li>In the scatter, judge position relative to the big euploid cluster: absolute values shift between batches.</li>
 </ol>
 <p style="margin:10px 0 4px">Methods behind the cases: Tuke 2019 (mean X LRR and heterozygous BAF count, arm-wise calls), Zhao 2022 (median X and Y LRR), Sánchez 2023 (HDBSCAN on mean LRR per dataset, then visual review), Berry 2024 (platform-specific thresholds), Zhou 2021 (mosaic X gain in males), Peiffer 2006 and Wang 2007 (LRR, BAF and QC). Live games run peer to peer through PeerJS, with the host browser keeping score; no accounts and nothing stored. Live scoring: 500–1000 points for a correct answer, faster earns more; with no time limit every correct answer earns 1000. All data are simulated for teaching.</p>
 </div>
@@ -243,7 +240,7 @@ function verdict(ok,tr,gs,mode,cs,extra){const fb=$('fb');fb.innerHTML='';const 
 function show(sec){['home','game','summary'].forEach(s=>$(s).hidden=s!==sec)}
 /* ---------- solo ---------- */
 let S=null;
-function soloStart(){S={mode:$('mode').value,lv:$('level').value,N:+$('nq').value,score:0,cn:1,log:[]};
+function soloStart(){S={mode:'profile',lv:$('level').value,N:+$('nq').value,score:0,cn:1,log:[]};
   const ids=pool(S.lv).filter(i=>S.mode!=='cluster'||!T[i].noisy);let d=[];while(d.length<S.N)d.push(...ids.slice().sort(()=>Math.random()-0.5));S.deck=d.slice(0,S.N);
   LIVE.role='solo';show('game');$('timerWrap').hidden=true;$('board').innerHTML='';$('next').hidden=false;soloCase()}
 function soloCase(){S.answered=false;const id=S.deck[S.cn-1],cs=buildCase(id,S.mode,S.lv,null);S.cs=cs;S.id=id;
@@ -293,7 +290,7 @@ function hostOpen(){if(!needPeer())return;$('liveHome').hidden=true;$('hostBox')
 function hostData(c,d){if(!d||typeof d!=='object')return;
   if(d.t==='hello'){const nick=cleanNick(d.nick);if(!nick)return;H.conns.set(c.peer,{conn:c,nick,a:null});lobbyChips();if(H.last&&H.phase!=='lobby')try{c.send(H.last)}catch(e){}}
   else if(d.t==='ans'){const e=H.conns.get(c.peer);if(e&&H.phase==='question'&&d.q===H.qn&&IDS.includes(d.id)&&!H.ans[H.qn][c.peer]){e.a={q:d.q,id:d.id,ms:+d.ms||0};collect()}}}
-function hostStart(){H.mode=$('hmode').value;H.lv=$('hlevel').value;H.N=+$('hnq').value;H.T=+$('hsec').value;H.qn=0;H.scores={};H.ans={};H.last=null;
+function hostStart(){H.mode='profile';H.lv=$('hlevel').value;H.N=+$('hnq').value;H.T=+$('hsec').value;H.qn=0;H.scores={};H.ans={};H.last=null;
   H.conns.forEach(e=>e.a=null);
   const ids=pool(H.lv).filter(i=>H.mode!=='cluster'||!T[i].noisy);let d=[];while(d.length<H.N)d.push(...ids.slice().sort(()=>Math.random()-0.5));
   H.deck=d.slice(0,H.N).map(id=>({id,seed:Math.floor(Math.random()*2e9)}));LIVE.role='host';show('game');$('timerWrap').hidden=false;$('score').textContent='You are hosting, code '+$('gcode').textContent;hostNext()}
